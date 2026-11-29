@@ -39,8 +39,7 @@ These upstream measurements compare kernel choices on three FoldBench inputs in
 `examples/example_without_msa.json`. Each cell gives model forward time and
 peak PyTorch memory on one 95 GiB NVIDIA Blackwell GPU (compute capability
 12.0), with 10 cycles, 200 diffusion steps, 5 samples, templates off and TF32
-on. An end-to-end speedup for this branch would require timing the same inputs
-and settings on both revisions.
+on. The fork's end-to-end results appear in the [two-sample B200 benchmark](../README.md#b200-benchmark).
 
 | `--trimul_kernel` / `--triatt_kernel` | 8cnh, 509 tokens | 8j2w, 1,000 tokens | 8h0q, 1,499 tokens |
 | --- | --- | --- | --- |
