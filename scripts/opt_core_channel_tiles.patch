@@ -1,0 +1,21 @@
+diff --git a/common/opt_core/opt_core/kernels/fpf_trimul/kernels.py b/common/opt_core/opt_core/kernels/fpf_trimul/kernels.py
+index 52b5e07..beeb2b5 100644
+--- a/common/opt_core/opt_core/kernels/fpf_trimul/kernels.py
++++ b/common/opt_core/opt_core/kernels/fpf_trimul/kernels.py
+@@ -874,8 +874,14 @@ def fit_cfg(cfg, C):
+     """Clamp a config to the channel width C (tiles must divide C / 2C); pad = largest contraction tile so every K_B tile is full."""
+     import copy
+     c = copy.deepcopy(cfg)
+-    c["A"]["BN"] = min(c["A"]["BN"], 4 * C if c["A"].get("v", 2) == 14 else 2 * C); c["A"]["BK"] = min(c["A"].get("BK", 64), C)
+-    c["C"]["BN"] = min(c["C"]["BN"], C); c["C"]["BK"] = min(c["C"].get("BK", 64), C)
++    from math import gcd
++    # Every tile spans a whole number of channel groups, including widths
++    # such as 320 and 448 that are not powers of two.
++    projection_width = (4 if c["A"].get("v", 2) == 14 else 2) * C
++    c["A"]["BN"] = gcd(c["A"]["BN"], projection_width)
++    c["A"]["BK"] = gcd(c["A"].get("BK", 64), C)
++    c["C"]["BN"] = gcd(c["C"]["BN"], C)
++    c["C"]["BK"] = gcd(c["C"].get("BK", 64), C)
+     if c.get("contract", "triton") == "triton":
+         c["pad"] = max(c.get("pad", 64), c["B"]["BM"], c["B"]["BN"], c["B"]["BK"])
+     else:
